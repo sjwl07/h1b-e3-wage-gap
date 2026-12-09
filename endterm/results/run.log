@@ -1,0 +1,47 @@
+full OLS: T_full=1.174s  opt=0.05362  test MSE=0.05721
+rep 1: leverage scores 0.540s, coreset scores 0.304s, alpha_max=1.0313, S=2.245
+  m=  1,000: leverage rmse=0.2590 gap=0.1762  countsketch rmse=0.2640 gap=0.2437  coreset rmse=0.2703 gap=0.2862  uniform rmse=0.2621 gap=0.1904
+  m=  2,000: leverage rmse=0.2537 gap=0.1169  countsketch rmse=0.2490 gap=0.0953  coreset rmse=0.2519 gap=0.1066  uniform rmse=0.2503 gap=0.0947
+  m=  5,000: leverage rmse=0.2454 gap=0.0357  countsketch rmse=0.2432 gap=0.0345  coreset rmse=0.2438 gap=0.0303  uniform rmse=0.2459 gap=0.0403
+  m= 10,000: leverage rmse=0.2407 gap=0.0222  countsketch rmse=0.2421 gap=0.0182  coreset rmse=0.2404 gap=0.0121  uniform rmse=0.2435 gap=0.0231
+  m= 20,000: leverage rmse=0.2400 gap=0.0098  countsketch rmse=0.2395 gap=0.0089  coreset rmse=0.2400 gap=0.0056  uniform rmse=0.2401 gap=0.0133
+  m= 50,000: leverage rmse=0.2406 gap=0.0040  countsketch rmse=0.2398 gap=0.0034  coreset rmse=0.2392 gap=0.0022  uniform rmse=0.2399 gap=0.0047
+  m=100,000: leverage rmse=0.2394 gap=0.0018  countsketch rmse=0.2395 gap=0.0018  coreset rmse=0.2394 gap=0.0010  uniform rmse=0.2396 gap=0.0025
+  m=250,000: leverage rmse=0.2392 gap=0.0009  countsketch rmse=0.2394 gap=0.0007  coreset rmse=0.2392 gap=0.0004  uniform rmse=0.2392 gap=0.0011
+rep 2: leverage scores 0.530s, coreset scores 0.289s, alpha_max=1.0284, S=2.235
+  m=  1,000: leverage rmse=0.2809 gap=0.3804  countsketch rmse=0.2704 gap=0.2549  coreset rmse=0.2635 gap=0.1771  uniform rmse=0.2764 gap=0.3113
+  m=  2,000: leverage rmse=0.2524 gap=0.1281  countsketch rmse=0.2519 gap=0.1014  coreset rmse=0.2503 gap=0.0797  uniform rmse=0.2504 gap=0.1001
+  m=  5,000: leverage rmse=0.2423 gap=0.0556  countsketch rmse=0.2439 gap=0.0330  coreset rmse=0.2412 gap=0.0225  uniform rmse=0.2446 gap=0.0410
+  m= 10,000: leverage rmse=0.2405 gap=0.0274  countsketch rmse=0.2423 gap=0.0191  coreset rmse=0.2415 gap=0.0151  uniform rmse=0.2428 gap=0.0217
+  m= 20,000: leverage rmse=0.2398 gap=0.0092  countsketch rmse=0.2410 gap=0.0100  coreset rmse=0.2395 gap=0.0049  uniform rmse=0.2408 gap=0.0113
+  m= 50,000: leverage rmse=0.2396 gap=0.0038  countsketch rmse=0.2397 gap=0.0038  coreset rmse=0.2393 gap=0.0018  uniform rmse=0.2399 gap=0.0062
+  m=100,000: leverage rmse=0.2393 gap=0.0019  countsketch rmse=0.2392 gap=0.0018  coreset rmse=0.2393 gap=0.0010  uniform rmse=0.2398 gap=0.0028
+  m=250,000: leverage rmse=0.2393 gap=0.0007  countsketch rmse=0.2394 gap=0.0007  coreset rmse=0.2392 gap=0.0004  uniform rmse=0.2393 gap=0.0010
+rep 3: leverage scores 0.542s, coreset scores 0.294s, alpha_max=1.0268, S=2.231
+  m=  1,000: leverage rmse=0.2647 gap=0.1938  countsketch rmse=0.2710 gap=0.2603  coreset rmse=0.2889 gap=0.3024  uniform rmse=0.2669 gap=0.2391
+  m=  2,000: leverage rmse=0.2573 gap=0.1015  countsketch rmse=0.2511 gap=0.0924  coreset rmse=0.2551 gap=0.1375  uniform rmse=0.2643 gap=0.1160
+  m=  5,000: leverage rmse=0.2466 gap=0.0373  countsketch rmse=0.2458 gap=0.0375  coreset rmse=0.2455 gap=0.0480  uniform rmse=0.2462 gap=0.0477
+  m= 10,000: leverage rmse=0.2406 gap=0.0228  countsketch rmse=0.2423 gap=0.0167  coreset rmse=0.2414 gap=0.0154  uniform rmse=0.2425 gap=0.0224
+  m= 20,000: leverage rmse=0.2411 gap=0.0130  countsketch rmse=0.2402 gap=0.0093  coreset rmse=0.2397 gap=0.0052  uniform rmse=0.2407 gap=0.0139
+  m= 50,000: leverage rmse=0.2401 gap=0.0033  countsketch rmse=0.2398 gap=0.0037  coreset rmse=0.2391 gap=0.0019  uniform rmse=0.2396 gap=0.0047
+  m=100,000: leverage rmse=0.2394 gap=0.0019  countsketch rmse=0.2395 gap=0.0019  coreset rmse=0.2394 gap=0.0012  uniform rmse=0.2395 gap=0.0023
+  m=250,000: leverage rmse=0.2392 gap=0.0008  countsketch rmse=0.2395 gap=0.0007  coreset rmse=0.2392 gap=0.0004  uniform rmse=0.2393 gap=0.0010
+rep 4: leverage scores 0.492s, coreset scores 0.276s, alpha_max=1.0266, S=2.240
+  m=  1,000: leverage rmse=0.2632 gap=0.2815  countsketch rmse=0.2635 gap=0.2118  coreset rmse=0.2628 gap=0.2192  uniform rmse=0.2782 gap=0.3047
+  m=  2,000: leverage rmse=0.2562 gap=0.1315  countsketch rmse=0.2562 gap=0.1130  coreset rmse=0.2507 gap=0.0927  uniform rmse=0.2569 gap=0.1433
+  m=  5,000: leverage rmse=0.2449 gap=0.0446  countsketch rmse=0.2447 gap=0.0349  coreset rmse=0.2424 gap=0.0249  uniform rmse=0.2441 gap=0.0405
+  m= 10,000: leverage rmse=0.2415 gap=0.0188  countsketch rmse=0.2422 gap=0.0199  coreset rmse=0.2404 gap=0.0134  uniform rmse=0.2428 gap=0.0257
+  m= 20,000: leverage rmse=0.2402 gap=0.0096  countsketch rmse=0.2401 gap=0.0110  coreset rmse=0.2403 gap=0.0056  uniform rmse=0.2417 gap=0.0117
+  m= 50,000: leverage rmse=0.2397 gap=0.0026  countsketch rmse=0.2398 gap=0.0035  coreset rmse=0.2395 gap=0.0022  uniform rmse=0.2401 gap=0.0044
+  m=100,000: leverage rmse=0.2396 gap=0.0015  countsketch rmse=0.2395 gap=0.0017  coreset rmse=0.2391 gap=0.0012  uniform rmse=0.2393 gap=0.0021
+  m=250,000: leverage rmse=0.2395 gap=0.0007  countsketch rmse=0.2390 gap=0.0007  coreset rmse=0.2392 gap=0.0004  uniform rmse=0.2389 gap=0.0008
+rep 5: leverage scores 0.554s, coreset scores 0.295s, alpha_max=1.0309, S=2.254
+  m=  1,000: leverage rmse=0.2697 gap=0.3205  countsketch rmse=0.2718 gap=0.2493  coreset rmse=0.2648 gap=0.2215  uniform rmse=0.2772 gap=0.2892
+  m=  2,000: leverage rmse=0.2535 gap=0.1204  countsketch rmse=0.2494 gap=0.0933  coreset rmse=0.2497 gap=0.0827  uniform rmse=0.2623 gap=0.1277
+  m=  5,000: leverage rmse=0.2433 gap=0.0400  countsketch rmse=0.2451 gap=0.0388  coreset rmse=0.2471 gap=0.0324  uniform rmse=0.2493 gap=0.0576
+  m= 10,000: leverage rmse=0.2409 gap=0.0288  countsketch rmse=0.2409 gap=0.0175  coreset rmse=0.2418 gap=0.0148  uniform rmse=0.2424 gap=0.0241
+  m= 20,000: leverage rmse=0.2394 gap=0.0089  countsketch rmse=0.2408 gap=0.0102  coreset rmse=0.2397 gap=0.0058  uniform rmse=0.2411 gap=0.0139
+  m= 50,000: leverage rmse=0.2394 gap=0.0036  countsketch rmse=0.2396 gap=0.0038  coreset rmse=0.2398 gap=0.0030  uniform rmse=0.2400 gap=0.0058
+  m=100,000: leverage rmse=0.2391 gap=0.0020  countsketch rmse=0.2394 gap=0.0020  coreset rmse=0.2396 gap=0.0012  uniform rmse=0.2394 gap=0.0026
+  m=250,000: leverage rmse=0.2393 gap=0.0011  countsketch rmse=0.2394 gap=0.0007  coreset rmse=0.2393 gap=0.0004  uniform rmse=0.2395 gap=0.0009
+wrote results.csv and run_summary.json

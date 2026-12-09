@@ -23,3 +23,6 @@ report/latex/*.fdb_latexmk
 .vscode/
 .idea/
 .DS_Store
+
+# End-term score vectors (~105 MB): rebuilt by endterm/run.py in about a minute
+endterm/results/*.npy

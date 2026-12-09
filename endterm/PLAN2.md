@@ -38,7 +38,8 @@ run.py         threads fixed to 1; warm-up run
           for method in [leverage, countsketch, coreset, uniform]:
               build (timed) → (weighted) train (timed) → y*
               record: test RMSE, R², T_build, T_train, distinct rows,
-                      MSE_train(y*)/opt − 1, |MSE_test(y*)/MSE_test(x*) − 1|,
+                      MSE_train(y*)/opt − 1, |MSE_test(y*)/opt − 1| (Plot 4, guideline),
+                      |MSE_test(y*)/MSE_test(x*) − 1| (extra panel),
                       ‖y* − x*‖/‖x*‖ (all coefficients, and without intercept)
               # every metric recorded for every method; the slides use
               # Plot 1–2: leverage, countsketch, uniform; Plots 3–5: coreset, uniform
@@ -46,7 +47,8 @@ run.py         threads fixed to 1; warm-up run
 plots.py       results → medians and min–max →
                Plot 1 (test RMSE vs m), Plot 2 (time vs m) + speed-up table,
                sensitivity table + histogram of sᵢ/S (log x, 5 reps overlaid, line at 1/n),
-               Plots 3, 5 (log–log, so their slopes can be compared), Plot 4 (log x, linear y);
+               Plots 3, 5 (log–log, so their slopes can be compared), Plot 4 (log x, linear y,
+               reference line at the full model's own gap; extra panel vs MSE_test(x*));
                conclusion-slide numbers at the size chosen by rule 5c
 ```
 
@@ -97,23 +99,27 @@ The midterm stopped at a cleaned table (the 210 columns were only counted by `en
    - Train: keep only rows with a valid `log_pw` (drops FY2019, 21,579 wage outliers, 101 invalid wages; ~2.62M training rows).
    - Test: drop FY2019 and invalid wages, but **keep the rows flagged as within-SOC IQR outliers**, scored on their unmasked log wage. The IQR flag is computed from the test target, so dropping them would make test RMSE look better than it is.
    - Test, gross errors only: drop rows whose annual wage is outside the midterm's fixed bounds of $15,000–$1,000,000 (`MIN_ANNUAL_FIGURE`, `MAX_ANNUAL` in `src/clean.py`; the raw data goes up to $1e9). These bounds were set in advance, not fitted on any data, so the rule is the same for every row; such values are data-entry errors, not wages a model should be scored on. Say so on slide 1.
-   - Both sets: drop the few non-FY2019 rows with no worksite (tens to hundreds of rows, see the midterm cleaning log). After FY2019 is gone they are the only rows where `worksite_missing`, the blank `worksite_state` level and a blank `same_state` occur, and those three columns would be identical.
+   - Both sets: drop the few non-FY2019 rows with no worksite (135 train, 27 test). After FY2019 is gone they are the only rows where `worksite_missing`, the blank `worksite_state` level and a blank `same_state` occur, and those three columns would be identical.
+   - Both sets: drop rows with a blank employer name (74 train, 0 test). Their filing volume is undefined: the midterm's per-employer count skips blank keys, so `log_employer_volume` is NaN. Not chosen: setting their volume to 1 (invents a value; 74 rows don't matter).
+   - Both sets: drop rows with a blank `full_time` (5 train, 0 test). As its own one-hot column it would have 5 non-zeros, be absent from almost every summary and add only noise to Plot 5. Not chosen: mapping blank to `Y` (imputing a value).
 2. **Removed columns:** `log_pw` (target); `log_offered_fy2019`, `offered_outlier` (FY2019 only, empty after step 1); `pw_outlier` (target-derived); the FY2019 dummy (constant); `worksite_missing` (constant after step 1).
 3. **Columns that leak the target:**
    - `n_identical` as built in the midterm groups on `SOURCE_COLS`, which include `prevailing_wage` (and `case_status`), and on the test set it is computed from test wages. **Recompute** it over the same columns minus `prevailing_wage`, `wage_offered_fy2019` and `case_status`, within each set (exact, because the split is grouped by employer).
    - `unit_relabelled` is set by looking at the wage value: **dropped**. `unit_of_pay` is taken as filed (from the raw split file, before the relabelling step), not the relabelled one.
 4. **`case_status` dropped**, together with its four 0/1 status columns (`certified`, `denied`, `withdrawn`, `certified_withdrawn`): DOL decides the case after the wage is set, so using the decision to predict the wage gets the order backwards.
 5. **No collinearity for OLS** (the full matrix must have full column rank, so x* is unique — Plot 5 depends on it):
-   - drop one level per one-hot category (dummy-variable trap with the intercept);
+   - drop one level per one-hot category (dummy-variable trap with the intercept); the dropped (reference) level is the most common training level: FY2021, H-1B, full-time Y, unit Year, California (worksite and employer state), "Software Developers, Applications";
    - `quarter`: the blank level is exactly FY2017 + FY2018 once FY2019 is gone, and Q1 + Q2 + Q3 + Q4 = FY2020 + FY2021 + FY2022. Dropping one level is not enough: drop **both the blank level and Q1**, keeping Q2–Q4 (quarter effects relative to Q1, within FY2020–22 only);
    - drop `worksite_region` (fully determined by `worksite_state`);
    - check: rank of XᵀX = d on the full training matrix; fail loudly if not.
-6. **Scaling:** standardise the numeric columns (`n_identical`, `log_employer_volume`) with training-set mean and SD; 0/1 columns unchanged. Predictions don't change; it keeps the two numeric coefficients on the same scale as the dummies in Plot 5.
+6. **Scaling:** standardise the numeric columns (`log n_identical`, `log_employer_volume`) with training-set mean and SD; 0/1 columns unchanged. `n_identical` is logged first, like employer volume, because the counts are very uneven (1 to hundreds) and a raw count would give the few rows with large counts extreme leverage. Predictions don't change; it keeps the two numeric coefficients on the same scale as the dummies in Plot 5.
 7. **Validation slice:** ~10% of the training set, grouped by employer; used only to tune gradient boosting (OLS has nothing to tune). After tuning, gradient boosting is refit on the whole training set; OLS and all summaries always use the whole training set.
 8. **Copy rows:** kept, as in the midterm: each row is a separate LCA (one per position), so identical rows are separate filings, not export errors (midterm cleaning log, step 1). Identical rows get identical leverage and sensitivity scores, so sampling treats them consistently.
 9. **Features counted within each set** (`n_identical`, `log_employer_volume`): these count an employer's own filings, use no wage and no fitted parameter, and are computed the same way in both sets. Because the split is grouped by employer, every filing of an employer is in the same set, so the test counts are exact. This is feature construction from each filing's own employer record, not scoring or fitting on the test set.
 
-Expected size: somewhat under 210 columns (~180); exact number computed when the matrix is built.
+10. **Occupation encoding — decided: keep the midterm's top 50 SOC titles + `Other`.** The full OLS gets test R² 0.50, and `Other` (12% of rows, ~1,000 different jobs) is the likely main loss. Not chosen: top 150 (d ≈ 280, more rare columns, slower XᵀX); gradient boosting on slide 2 shows what the simple encoding gives up.
+
+**Built size (`data.py`, `data/model/meta.json`):** train 2,623,582 × 182 (rank 182, cond(XᵀX) ≈ 3.7·10⁵, 7.6 non-zeros per row; 477,491,924 encoded cells); test 661,238 rows (5,460 IQR-flagged rows kept, 1 row outside the fixed bounds dropped; no unseen category levels). Full OLS, 1 thread: T_full ≈ 1.09 s (almost all forming XᵀX); test RMSE 0.239 (≈ 27% typical miss), R² 0.504; train R² 0.530; Plot 4 floor |MSE_test(x*)/opt − 1| = 0.067. Gradient boosting (`compare.py`, `results/compare.md`; 158 trees × 127 leaves, min 200 per leaf): test RMSE 0.225, R² 0.561, train R² 0.647, 58 s on 1 thread.
 
 ### 3. Sketching
 
@@ -179,19 +185,21 @@ Time: the coreset build must read all n rows once (residual pass) and fit 5 roug
 - Cons we accept: high-sensitivity points are drawn more than once, so distinct rows < m.
 - Not chosen: Poisson sampling without replacement (random coreset size); fixed-size sampling without replacement (1/(m·pᵢ) weights become biased).
 
-#### 4c. Loss definition for Plots 3 and 4 — decided: as the guideline defines them
+#### 4c. Loss definition for Plots 3 and 4 — decided: exactly as the guideline defines them, with F = MSE
 - **Plot 3 (train):** F(P, y*)/opt − 1, with opt = F(P, x*). Both on the full training set.
-- **Plot 4 (test):** |F(T, y*)/F(T, x*) − 1|, with T the test set. The denominator is the **full model's test loss**, not opt; both numbers are on the same set.
-- Mean vs sum doesn't matter in either ratio (numerator and denominator are on the same set), so the plots report MSE for readability; test RMSE = √(test MSE), consistent with the other metrics.
+- **Plot 4 (test), the guideline's definition:** |F(T, y*)/F(P, x*) − 1| = |MSE_test(y*)/opt − 1|, with T the test set. The denominator is **opt, the full model's loss on the training set**, as the guideline writes it. (An earlier draft of this plan used F(T, x*) and called it the guideline's definition; it isn't, so it is now only an extra panel.)
+- **F = mean (MSE) in both plots, not sum.** In Plot 3 it makes no difference (both terms on the training set). In Plot 4 the numerator is on the test set (~¼ the rows) and the denominator on the training set, so with sums the ratio would sit near 0.75 for every model; with means it compares like with like. State on the slide that F means MSE in the plots. Test RMSE = √(test MSE), consistent with the other metrics.
+- **Reference line in Plot 4:** the full model's own gap, |MSE_test(x*)/opt − 1|. This is the floor the summaries approach as m grows; it is not 0.
+- **Extra panel in Plot 4:** |MSE_test(y*)/MSE_test(x*) − 1| (both on the test set, full model = 0), labelled as added by us. It isolates how much worse y* is than x* on unseen data.
 - Sensitivities keep F as a sum, as their formula requires (fᵢ/F adds up to 1 over all points).
 - F(·, y*) is always evaluated without weights, on all points of the set; weights are used only for training.
-- No reference line in Plot 4: the full model's value is 0 by definition. Plot 4 may dip near 0 by chance (a coreset model can score better on test than x*), hence the absolute value. A min–max bar can reach ~0, which a log y-axis can't show: Plot 4 uses a log x-axis and a linear (or symlog) y-axis.
+- Axes: log x, linear y. The absolute value is kept as the guideline writes it, but it never acts here: measured MSE_test(x*) = 0.0572 > opt = 0.0536, so the full model's gap is +0.067 and a worse y* only raises it.
 
-#### 4d. Plot 5 — decided: the guideline's relative L2 difference, plus an intercept-free panel
-- **Main panel (the guideline's definition):** ‖y* − x*‖₂ / ‖x*‖₂ over **all** coefficients, intercept included; coreset vs uniform, median with min–max.
-- **Second panel, same axes:** the same ratio without the intercept. With reference-level dummies the intercept is ≈ 11 (log wage of the reference cell, around $60–100k) while the other coefficients are ~0.1–0.5, so ‖x*‖ is mostly intercept and the main panel's values look tiny. The second panel shows how well the coefficients that carry the occupation, place and year effects are recovered. Say on the slide that the main panel is the guideline's metric and the second is added.
-- Rank-deficient summaries: a coefficient for a category missing from the sample is 0 under minimum-norm least squares, so it contributes its full |x*ⱼ| — expected at small m, mostly for uniform.
-- Slope versus Plot 3 (the guideline asks for it): for least squares F(P, y*) − opt = (y* − x*)ᵀXᵀX(y* − x*), so the training gap is quadratic in the parameter error. Expect, on log–log axes, Plot 3 to fall about like 1/m (slope ≈ −1) and Plot 5 about like 1/√m (slope ≈ −½). Fit and report both slopes.
+#### 4d. Plot 5 — decided: the guideline's relative L2 difference, one panel (revised after the run, DECISIONS D19)
+- **Panel (the guideline's definition):** ‖y* − x*‖₂ / ‖x*‖₂ over **all** coefficients, intercept included; coreset vs uniform, median with min–max.
+- **No second panel.** The plan was to add the same ratio without the intercept, because the intercept (11.7) dominates ‖x*‖ (12.06; 2.86 without it). Measured: the no-intercept values are 4.19–4.21× the guideline values in every run, because the intercept's own error is negligible, so the second panel would repeat the same curves and slopes. It is a one-line note under the plot instead.
+- Rank-deficient summaries: a coefficient for a category missing from the sample is 0 under minimum-norm least squares, so it contributes its full |x*ⱼ| — seen at small m, mostly for uniform and the coreset (minimum rank at m = 1k: 147 and 163 of 182; leverage 181).
+- Slope versus Plot 3 (the guideline asks for it): for least squares F(P, y*) − opt = (y* − x*)ᵀXᵀX(y* − x*), so the training gap is quadratic in the parameter error. Expected on log–log axes: Plot 3 ≈ −1, Plot 5 ≈ −½. Measured (fit over m ≥ 10k, D18): Plot 3 coreset −1.09, uniform −1.00; Plot 5 coreset −0.54, uniform −0.37.
 
 #### 4e. Sensitivity reporting — decided
 - **Roughness α:** per repeat, the largest αₜ = F(P, x̃ₜ)/opt over the 5 rough models; report the median and min–max across the 5 repeats.
@@ -242,7 +250,7 @@ Time: the coreset build must read all n rows once (residual pass) and fit 5 roug
 | 4 | Time | Plot 2 + speed-up table at the 5c size |
 | 5 | Coreset: rough models and sensitivities | n₀, largest α; S (median, min–max); distribution table; histogram of sᵢ/S |
 | 6 | Coreset: gaps | Plot 3 (train) and Plot 4 (test) side by side |
-| 7 | Coreset: parameters | Plot 5 (guideline metric + intercept-free panel), its slope vs Plot 3's |
+| 7 | Coreset: parameters | Plot 5 (guideline metric; no-intercept version as a note), its slope vs Plot 3's |
 | 8 | Conclusion | 5c size for leverage and coreset; change in RMSE and R²; time saved and speed-up; margin over uniform |
 
 Backup slides (for questions only): leverage approximation check (ℓ̃ vs exact); gradient boosting settings; feature list and dropped columns.
@@ -265,8 +273,8 @@ Backup slides (for questions only): leverage approximation check (ℓ̃ vs exact
 | Coreset 2: sᵢ = maxₜ[fᵢ/F + 1/n]; report S, distribution, histogram of sᵢ/S on log x | 4, 4e | Formula as given (no clusters, so 1/n); S must be in [2, 6]; table + overlaid histograms |
 | Coreset 3: sample with pᵢ = sᵢ/Σs, weights, train → y* | 4b | With replacement, vᵢ = 1/(m·pᵢ), unbiased; repeats merged |
 | Plot 3: median train gap F(P, y*)/opt − 1, coreset vs uniform | 4c | Unweighted, full training set; mean vs sum doesn't matter |
-| Plot 4: median test gap \|F(T, y*)/F(T, x*) − 1\|, coreset vs uniform | 4c | Denominator is the full model's test loss; log x, linear y |
-| Plot 5: median ‖y* − x*‖/‖x*‖, coreset vs uniform, slope vs Plot 3 | 4d | Main panel exactly as defined (all coefficients); a second panel without the intercept, because the intercept (~11) dominates ‖x*‖. Expect slopes −½ vs −1: the training gap is quadratic in the parameter error |
+| Plot 4: median test gap \|F(P_test, y*)/F(P, x*) − 1\|, coreset vs uniform | 4c | Exactly as defined: denominator is opt (training loss of x*); F = MSE so test and training sizes are comparable; reference line at the full model's own gap; extra panel vs F(P_test, x*) |
+| Plot 5: median ‖y* − x*‖/‖x*‖, coreset vs uniform, slope vs Plot 3 | 4d | Exactly as defined (all coefficients), one panel; without the intercept it is the same curve × 4.2 (D19). Measured slopes −0.54 / −0.37 vs Plot 3's −1.09 / −1.00: the training gap is quadratic in the parameter error |
 | Conclusion (guideline slide 6, our slide 8): chosen size, change in each metric, time saved, margin over uniform | 5c | Rule fixed before running: smallest m within 1% of full-model RMSE |
 | Test set only for scoring; tune on part of training | 2 (rows, step 7, step 9) | Test never sampled, sketched, trained or tuned on; n₀ and r₁ chosen on training; per-employer counts use no wage and no fitted parameter; test filtering uses fixed bounds set in advance |
 | Same model, same settings everywhere; weights for unequal probabilities | 1b, 3b, 4b | One solver (minimum-norm least squares) for full data and every summary; leverage and coreset samples weighted, CountSketch and uniform need none |
